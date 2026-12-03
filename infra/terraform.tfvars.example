@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (gitignored) and customize for your local environment.
+aws_region          = "us-east-1"
+localstack_endpoint = "http://localhost:4566"
+app_name            = "document-vault"
+environment         = "local"

@@ -1,0 +1,36 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: zero-trust-vault-localstack
+    ports:
+      # Configurable host port avoids collisions when another LocalStack instance is active.
+      - "${LOCALSTACK_PORT:-4566}:4566"
+    environment:
+      - SERVICES=secretsmanager,iam,sts
+      # Enforce IAM policies locally so unauthorized Secrets Manager calls are rejected.
+      - ENFORCE_IAM=1
+      - EAGER_SERVICE_LOADING=1
+      - AWS_DEFAULT_REGION=${AWS_REGION:-us-east-1}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: zero-trust-vault-postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-document_vault}
+      POSTGRES_USER: ${POSTGRES_USER:-vault_app}
+      # Password must be injected at runtime via .env or shell environment; never commit static secrets.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vault_app} -d ${POSTGRES_DB:-document_vault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
