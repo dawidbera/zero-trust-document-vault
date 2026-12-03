@@ -1,5 +1,10 @@
 # Copy to terraform.tfvars (gitignored) and customize for your local environment.
+# Pass db_password via TF_VAR_db_password or set it only inside gitignored terraform.tfvars.
 aws_region          = "us-east-1"
 localstack_endpoint = "http://localhost:4566"
 app_name            = "document-vault"
 environment         = "local"
+db_host             = "localhost"
+db_port             = 5432
+db_name             = "document_vault"
+db_username         = "vault_app"

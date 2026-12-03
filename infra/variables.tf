@@ -21,3 +21,34 @@ variable "environment" {
   type        = string
   default     = "local"
 }
+
+variable "db_host" {
+  description = "PostgreSQL host stored as metadata alongside database credentials."
+  type        = string
+  default     = "localhost"
+}
+
+variable "db_port" {
+  description = "PostgreSQL port stored as metadata alongside database credentials."
+  type        = number
+  default     = 5432
+}
+
+variable "db_name" {
+  description = "PostgreSQL database name for the Document Vault service."
+  type        = string
+  default     = "document_vault"
+}
+
+variable "db_username" {
+  description = "PostgreSQL username injected into AWS Secrets Manager."
+  type        = string
+  default     = "vault_app"
+}
+
+variable "db_password" {
+  description = "PostgreSQL password injected at apply time via TF_VAR_db_password or gitignored terraform.tfvars."
+  type        = string
+  sensitive   = true
+}
+
