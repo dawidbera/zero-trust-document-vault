@@ -105,24 +105,32 @@ env -u POSTGRES_PASSWORD \
   DB_PORT="${POSTGRES_PORT}" \
   DB_NAME="${POSTGRES_DB}" \
   SERVER_PORT="${SERVER_PORT}" \
-  java -jar "${JAR_PATH}" >"${APP_LOG}" 2>&1 &
+  java -jar "${JAR_PATH}" </dev/null >"${APP_LOG}" 2>&1 &
 APP_PID=$!
 
 echo "[6/7] Waiting for /actuator/health to report UP..."
 HEALTH_URL="http://localhost:${SERVER_PORT}/actuator/health"
+HEALTH_READY=0
 for _ in $(seq 1 40); do
   if ! kill -0 "${APP_PID}" 2>/dev/null; then
     echo "ERROR: Spring Boot exited unexpectedly. Log tail:" >&2
     tail -n 40 "${APP_LOG}" >&2
     exit 1
   fi
-  if curl -fsS "${HEALTH_URL}" >/dev/null 2>&1; then
+  if curl -fsS --max-time 3 "${HEALTH_URL}" >/dev/null 2>&1; then
+    HEALTH_READY=1
     break
   fi
   sleep 1
 done
 
-HEALTH_PAYLOAD="$(curl -fsS "${HEALTH_URL}")"
+if [[ "${HEALTH_READY}" -ne 1 ]]; then
+  echo "ERROR: Spring Boot health endpoint did not become ready within 40s. Log tail:" >&2
+  tail -n 40 "${APP_LOG}" >&2
+  exit 1
+fi
+
+HEALTH_PAYLOAD="$(curl -fsS --max-time 5 "${HEALTH_URL}")"
 python3 - "${HEALTH_PAYLOAD}" <<'PY'
 import json
 import sys

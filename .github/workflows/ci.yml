@@ -1,0 +1,57 @@
+name: Zero-Trust Document Vault CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  terraform-and-safety:
+    name: Terraform Validate & Static Secret Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no static datasource passwords exist in Spring resources
+        run: |
+          if grep -rn "spring.datasource.password" backend/src/main/resources/; then
+            echo "ERROR: Static spring.datasource.password found in resources."
+            exit 1
+          fi
+
+      - name: Validate Docker Compose configuration
+        run: docker compose -f docker-compose.yml config -q
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.0
+
+      - name: Terraform Init (no backend)
+        run: terraform -chdir=infra init -backend=false
+
+      - name: Terraform Format Check
+        run: terraform -chdir=infra fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform -chdir=infra validate
+
+  backend-verify:
+    name: Backend Unit & Testcontainers Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Maven Verify (Surefire + Failsafe Testcontainers)
+        # Ensure LocalStack and Postgres Testcontainers execute end-to-end without static DB passwords.
+        run: mvn -f backend/pom.xml -B verify
