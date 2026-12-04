@@ -21,6 +21,8 @@ spring:
     aws:
       region:
         static: ${AWS_REGION:us-east-1}
+      secretsmanager:
+        endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
 
 management:
   endpoints:

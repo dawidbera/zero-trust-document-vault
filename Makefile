@@ -1,4 +1,4 @@
-.PHONY: up down tf-init tf-apply build test verify
+.PHONY: up down tf-init tf-apply build test verify verify-e2e
 
 COMPOSE_FILE := docker-compose.yml
 INFRA_DIR := infra
@@ -27,3 +27,6 @@ verify:
 	terraform -chdir=$(INFRA_DIR) fmt -check -recursive
 	terraform -chdir=$(INFRA_DIR) validate
 	mvn -f $(BACKEND_DIR)/pom.xml -B verify
+
+verify-e2e:
+	./scripts/verify-e2e.sh
