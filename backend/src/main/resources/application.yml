@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: document-vault
+  profiles:
+    # Default to the local LocalStack profile unless explicitly overridden.
+    default: local
+  config:
+    # Bootstrap database credentials directly from AWS Secrets Manager at startup.
+    import: aws-secretsmanager:${spring.application.name}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:document_vault}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

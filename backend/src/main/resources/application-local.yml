@@ -1,0 +1,6 @@
+spring:
+  cloud:
+    aws:
+      secretsmanager:
+        # Route Secrets Manager calls to LocalStack for local Zero-Trust execution.
+        endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
